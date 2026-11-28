@@ -97,7 +97,6 @@ p6df::user::modules() {
 
 	# p6df::core::module::add::lazy p6m7g8-dotfiles/p6df-databricks
 	# p6df::core::module::add::lazy p6m7g8-dotfiles/p6df-graphql
-	# p6df::core::module::add::lazy p6m7g8-dotfiles/p6df-heroku
 	# p6df::core::module::add::lazy p6m7g8-dotfiles/p6df-huggingface
 	# p6df::core::module::add::lazy p6m7g8-dotfiles/p6df-irc
 	# p6df::core::module::add::lazy p6m7g8-dotfiles/p6df-jenkins
