@@ -1,9 +1,13 @@
----
 name: Enqueue PR to Merge Queue (after CI)
 
-'on':
+on:
+  # Fire when ANY required gate finishes, not just Build. Whichever of build,
+  # claude-review, the auto-approve approval, or "Lint PR title" lands last
+  # must re-fire the enqueue, or the PR sits APPROVED and CLEAN but never
+  # queued (53 distribution PRs did on 2026-12-30). Early fires are harmless:
+  # p6-gh-pr-enqueue retries briefly, and skips PRs already queued.
   workflow_run:
-    workflows: ["Build"]
+    workflows: ["Build", "Claude Code Review", "auto-approve", "pull-request-lint"]
     types: [completed]
 
 jobs:
@@ -15,6 +19,6 @@ jobs:
       pull-requests: write
     steps:
       - name: Enqueue PR
-        uses: p6m7g8-actions/p6-gh-pr-auto-enqueue@main
+        uses: p6m7g8-actions/p6-gh-pr-enqueue@main
         with:
           gh_token: ${{ secrets.GITHUB_TOKEN }}

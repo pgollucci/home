@@ -1,15 +1,23 @@
----
 name: pull-request-lint
 
-'on':
-  pull_request_target:
+on:
+  # pull_request, not pull_request_target: since 2026-12-02 GitHub blocks
+  # pull_request_target in public repos (startup_failure). Same-repo PRs still
+  # get secrets and the declared write token here; fork PRs do not.
+  # No `labeled`: the title lint ignores labels, and the labeler's own label
+  # adds re-ran it after build and review, leaving a fresh "Lint PR title"
+  # queued after the last enqueue attempt.
+  pull_request:
     types:
-      - labeled
       - opened
       - synchronize
       - reopened
       - ready_for_review
       - edited
+  push:
+    branches:
+      - gh-readonly-queue/**
+  merge_group: {}
 
 jobs:
   lint:
@@ -18,7 +26,11 @@ jobs:
     permissions:
       pull-requests: read
     steps:
+      - name: Skip on queue refs
+        if: github.event_name == 'merge_group' || github.event_name == 'push'
+        run: echo "Skipping lint in queue context"
       - name: Lint PR title
-        uses: p6m7g8-actions/p6-gh-pr-title-linter@main
+        if: github.event_name == 'pull_request'
+        uses: p6m7g8-actions/p6-gh-pr-title-lint@main
         with:
           gh_token: ${{ secrets.GITHUB_TOKEN }}
