@@ -1,8 +1,13 @@
----
 name: Build
 
-'on':
+# The p6df flavor with shellcheck left on, as this repo ran it before flavors.
+# The flavor turns it off only until the dotfiles fleet passes it.
+on:
   pull_request: {}
+  push:
+    branches:
+      - gh-readonly-queue/**
+  merge_group: {}
   workflow_dispatch: {}
 
 jobs:
